@@ -140,6 +140,8 @@ class _RunningLine:
         self.started = time.perf_counter()
         # Edited by tests through the ``pretty_progress`` fixture.
         self.message: str | Text | None = None
+        # Lines kept on the console under the test name, see Progress.note().
+        self.notes: list[str | Text] = []
         self.completed: float = 0
         self.total: float | None = None
 
@@ -152,6 +154,8 @@ class _RunningLine:
             if limits := limits_text(self.limits, ' / '):
                 info += f' / {limits}'
             table.add_row('', Text(info, style='cyan'))
+        for note in self.notes:
+            table.add_row('', note if isinstance(note, Text) else Text(note))
         if self.message or self.total is not None:
             table.add_row('', self._progress_row())
         return table
@@ -192,6 +196,16 @@ def format_prompt(message: str | Text) -> Text:
     if isinstance(message, Text):
         return Text.assemble(_PROMPT_INDENT, message)
     return Text(_PROMPT_INDENT + message, style='bold')
+
+
+def format_note(note: str | Text) -> Text:
+    '''A kept line, indented under the test name.
+
+    Plain strings are literal; a ``Text`` is used as given.
+    '''
+    if isinstance(note, Text):
+        return Text.assemble(_PROMPT_INDENT, note)
+    return Text(_PROMPT_INDENT + note)
 
 
 def _readline(stream, *, secret: bool) -> str:
@@ -471,6 +485,10 @@ class PrettyReporter:
             elapsed = sum(r.duration for r in self._reports)
             line.append('  ' + timing_text(elapsed, info), style='cyan')
         self.console.print(line, highlight=False, soft_wrap=True)
+        running = self._running
+        if running is not None and running.nodeid == nodeid:
+            for note in running.notes:
+                self.console.print(format_note(note), highlight=False, soft_wrap=True)
 
     @staticmethod
     def _classify(reports):

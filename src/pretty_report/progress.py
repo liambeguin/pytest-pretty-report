@@ -26,6 +26,19 @@ class Progress:
     def total(self) -> float | None:
         return self._line.total
 
+    @property
+    def notes(self) -> list[str | Text]:
+        '''The lines added with ``note()`` so far (a copy).'''
+        return list(self._line.notes)
+
+    def note(self, message: str | Text) -> None:
+        '''Add a line under the test name that stays on the console.
+
+        Unlike ``message``, which is replaced by the next update and vanishes
+        with the live line, notes are printed under the final result line.
+        '''
+        self._line.notes.append(message)
+
     def update(self, *, message: str | Text | None = None, completed=None, total=None) -> None:
         '''Set any of the fields; the ones left out are kept.'''
         if message is not None:
@@ -48,5 +61,8 @@ class NullProgress(Progress):
             message = None
             completed = 0
             total = None
+
+            def __init__(self):
+                self.notes = []
 
         super().__init__(_Line())
