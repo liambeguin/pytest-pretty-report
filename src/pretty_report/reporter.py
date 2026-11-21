@@ -139,7 +139,7 @@ class _RunningLine:
         self.phase = 'setting up'
         self.started = time.perf_counter()
         # Edited by tests through the ``pretty_progress`` fixture.
-        self.message: str | None = None
+        self.message: str | Text | None = None
         self.completed: float = 0
         self.total: float | None = None
 
@@ -163,7 +163,9 @@ class _RunningLine:
             cells.append(ProgressBar(total=self.total, completed=self.completed, width=24))
             cells.append(Text(f'{self.completed:g}/{self.total:g}'))
         if self.message:
-            cells.append(Text(self.message))
+            cells.append(
+                self.message if isinstance(self.message, Text) else Text(self.message)
+            )
         row.add_row(*cells)
         return row
 
@@ -179,6 +181,17 @@ WARNINGS_DOCS = 'https://docs.pytest.org/en/stable/how-to/capture-warnings.html'
 
 
 _PROMPT_INDENT = '  '  # spinner column plus padding of the running line
+
+
+def format_prompt(message: str | Text) -> Text:
+    '''Indent a prompt under the test name.
+
+    Plain strings are literal (no markup) and bold. A ``Text`` is used as
+    given: we only add the indent.
+    '''
+    if isinstance(message, Text):
+        return Text.assemble(_PROMPT_INDENT, message)
+    return Text(_PROMPT_INDENT + message, style='bold')
 
 
 def _readline(stream, *, secret: bool) -> str:
@@ -252,7 +265,7 @@ class PrettyReporter:
         finally:
             capman.resume_global_capture()
 
-    def _show_prompt(self, message: str) -> int:
+    def _show_prompt(self, message: str | Text) -> int:
         '''Print the running test, then the prompt indented under its name.
 
         The prompt is aligned with the timing row of the live line (past the
@@ -262,7 +275,7 @@ class PrettyReporter:
         if self._running is not None:
             self.console.print(self._running)
             rows += len(self.console.render_lines(self._running, pad=False))
-        prompt = Text(_PROMPT_INDENT + message, style='bold')
+        prompt = format_prompt(message)
         rows += len(self.console.render_lines(prompt, pad=False))
         self.console.print(prompt, end='', highlight=False)
         self.console.file.flush()
@@ -274,7 +287,7 @@ class PrettyReporter:
             self.console.file.write(f'\x1b[{rows}F\x1b[J')  # up, column 0, clear down
             self.console.file.flush()
 
-    def prompt(self, message: str, secret: bool) -> str:  # noqa: FBT001
+    def prompt(self, message: str | Text, secret: bool) -> str:  # noqa: FBT001
         '''Ask the user a question on the terminal and return the answer.
 
         Capture is suspended meanwhile: it replaces stdin while tests run.
