@@ -69,3 +69,4 @@ def test_demo_user_input(pretty_input):
     name = pretty_input('Your name? ', default='world')
     token = pretty_input('Secret (not echoed)? ', secret=True)
     print(f'hello {name}, token has {len(token)} characters')
+    assert pretty_input.confirm('Did that look right?', default=True)
