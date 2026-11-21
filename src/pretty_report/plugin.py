@@ -113,7 +113,8 @@ def pretty_input(request):
     '''Block for an answer typed by the user.
 
     ``pretty_input('Board name? ', default='rpi4', secret=False)`` returns the
-    answer as a string. Skips the test when there is no terminal to ask on.
+    answer as a string; ``pretty_input.confirm('Proceed?')`` asks a yes/no
+    question and returns a bool. Skips the test when there is no terminal to ask on.
     Waiting does not count towards ``min_runtime``/``max_runtime``.
     '''
     from .reporter import PrettyReporter
