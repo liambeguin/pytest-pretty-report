@@ -68,6 +68,24 @@ any signal-based timeout it cannot break out of a blocking C call that never
 returns to the interpreter, and a test that swallows exceptions can swallow the
 interruption.
 
+## Colors and styles
+
+Messages passed to `pretty_progress.update()`/`advance()` and to `pretty_input()`
+/ `pretty_input.confirm()` can be `rich.text.Text` objects:
+
+```python
+from rich.text import Text
+
+def test_flash(pretty_input, pretty_progress):
+    pretty_progress.update(message=Text('flashing', style='bold magenta'))
+    pretty_input.confirm(Text.from_markup('Is the [green]LED[/green] on?'))
+```
+
+A `Text` is shown exactly as given: we add no styling of our own (prompts are
+otherwise bold) apart from the indent, and the `[default]` / `[y/n]` hints are
+appended unstyled. Plain strings stay literal, so brackets in a message like
+`'importing [data]'` are never read as markup.
+
 ## Development
 
 ```
