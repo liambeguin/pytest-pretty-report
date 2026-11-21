@@ -84,10 +84,16 @@ answer:
 def test_flash_board(pretty_input):
     board = pretty_input('Board name? ', default='rpi4')
     token = pretty_input('API token? ', secret=True)  # not echoed
-    assert pretty_input('Is the LED blinking? [y/N] ').lower() == 'y'
+    assert pretty_input.confirm('Is the LED blinking?', default=False)
 ```
 
 The answer is returned as a string; an empty answer gives `default` (or `''`).
+
+`pretty_input.confirm(message, default=None)` asks a yes/no question and returns
+a `bool`. It accepts `y`/`yes`/`n`/`no` in any case and shows `[y/n]`, `[Y/n]` or
+`[y/N]` depending on `default`. An empty answer gives `default`; with no default,
+or for any other answer, the question is asked again.
+
 The live line is hidden while the prompt is shown, and capture is suspended so
 you can type even without `-s`. When there is no terminal on stdin (CI, a
 pipe) the test is skipped with `no terminal available for user input`. Time
