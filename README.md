@@ -93,6 +93,30 @@ uv venv && uv pip install -e . pytest
 .venv/bin/python -m pytest
 ```
 
+### Lines that stay on the console
+
+`pretty_progress.message` and the bar vanish with the live line. To leave a
+line behind, use `note()`:
+
+```python
+def test_flash(pretty_progress):
+    for board in boards:
+        flash(board)
+        pretty_progress.note(f'flashed {board}')
+```
+
+Notes show under the test name while it runs and are printed, indented, under
+the final result line, whatever the outcome:
+
+```
+tests/test_flash.py::test_flash PASSED  [100%]
+  flashed rpi3
+  flashed rpi4
+```
+
+Like messages, a `rich.text.Text` is shown as given and a plain string is
+literal. With `--no-pretty` notes are ignored.
+
 ## Asking the user for input
 
 Request the `pretty_input` fixture to block the test until the user types an
